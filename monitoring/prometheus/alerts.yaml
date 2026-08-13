@@ -1,0 +1,28 @@
+groups:
+  - name: taskops-slo
+    rules:
+      - alert: HighErrorRate
+        expr: sum(rate(task_api_http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(task_api_http_requests_total[5m])), 0.001) > 0.05
+        for: 10m
+        labels: {severity: critical, team: platform}
+        annotations: {summary: "Task API error rate exceeds 5%", runbook_url: "https://github.com/codewithmmui/production-3-tier-devsecops/blob/main/docs/monitoring.md#higherrorrate"}
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(task_api_http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 15m
+        labels: {severity: warning, team: platform}
+        annotations: {summary: "Task API p95 latency exceeds 500ms", runbook_url: "https://github.com/codewithmmui/production-3-tier-devsecops/blob/main/docs/monitoring.md#highlatency"}
+      - alert: DeploymentUnavailable
+        expr: kube_deployment_status_replicas_unavailable{namespace="taskops"} > 0
+        for: 10m
+        labels: {severity: critical, team: platform}
+        annotations: {summary: "TaskOps deployment has unavailable replicas"}
+      - alert: PodRestartingFrequently
+        expr: increase(kube_pod_container_status_restarts_total{namespace="taskops"}[15m]) > 3
+        for: 5m
+        labels: {severity: warning, team: platform}
+        annotations: {summary: "TaskOps container restarted repeatedly"}
+      - alert: HighCPU
+        expr: sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="taskops",container!=""}[5m])) / sum by (pod) (kube_pod_container_resource_limits{namespace="taskops",resource="cpu"}) > 0.9
+        for: 20m
+        labels: {severity: warning, team: platform}
+        annotations: {summary: "Pod CPU is above 90% of its limit"}

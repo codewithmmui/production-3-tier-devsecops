@@ -1,0 +1,2 @@
+import { Router } from 'express'; import * as c from '../controllers/task.controller.js'; import { validate,createTask,replaceTask,patchTask } from '../middleware/validation.js';
+export const taskRouter=Router();taskRouter.get('/',c.list);taskRouter.get('/:id',c.get);taskRouter.post('/',validate(createTask),c.create);taskRouter.put('/:id',validate(replaceTask),c.replace);taskRouter.patch('/:id',validate(patchTask),c.patch);taskRouter.delete('/:id',c.remove);

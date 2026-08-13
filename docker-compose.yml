@@ -1,0 +1,53 @@
+name: production-three-tier
+services:
+  postgres:
+    image: postgres:16.8-alpine3.21
+    environment:
+      POSTGRES_DB: ${DB_NAME:-taskdb}
+      POSTGRES_USER: ${DB_USER:-taskuser}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [data]
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-taskdb}
+      DB_USER: ${DB_USER:-taskuser}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-8080}
+    ports: ["${BACKEND_PORT:-3000}:3000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:3000/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [app,data]
+    restart: unless-stopped
+  frontend:
+    build:
+      context: ./frontend
+      args: {VITE_API_URL: "http://localhost:${BACKEND_PORT:-3000}/api"}
+    ports: ["${FRONTEND_PORT:-8080}:8080"]
+    depends_on:
+      backend: {condition: service_healthy}
+    networks: [app]
+    restart: unless-stopped
+networks:
+  app: {}
+  data: {internal: true}
+volumes:
+  postgres_data: {}

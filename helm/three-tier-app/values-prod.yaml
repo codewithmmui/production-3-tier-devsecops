@@ -1,0 +1,6 @@
+environment: production
+frontend: {replicaCount: 3, resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: 500m, memory: 256Mi}}}
+backend: {replicaCount: 3, resources: {requests: {cpu: 200m, memory: 256Mi}, limits: {cpu: "1", memory: 512Mi}}}
+externalSecret: {enabled: true, remoteKey: production-3-tier-devsecops/production/database}
+ingress: {enabled: true}
+serviceMonitor: {enabled: true}

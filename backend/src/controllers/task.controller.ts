@@ -1,0 +1,4 @@
+import type { RequestHandler } from 'express'; import * as service from '../services/task.service.js';
+const wrap=(fn:RequestHandler):RequestHandler=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
+export const list=wrap(async(req,res)=>{res.json({data:await service.list(req.query as any)})}); export const get=wrap(async(req,res)=>{res.json({data:await service.get(req.params.id!)})});
+export const create=wrap(async(req,res)=>{res.status(201).json({data:await service.create(req.body)})}); export const replace=wrap(async(req,res)=>{res.json({data:await service.update(req.params.id!,req.body)})}); export const patch=wrap(async(req,res)=>{res.json({data:await service.update(req.params.id!,req.body,true)})}); export const remove=wrap(async(req,res)=>{await service.remove(req.params.id!);res.status(204).send()});

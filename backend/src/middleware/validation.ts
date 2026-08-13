@@ -1,0 +1,4 @@
+import type { RequestHandler } from 'express'; import { z } from 'zod';
+const fields={title:z.string().trim().min(1).max(200),description:z.string().max(5000).nullable().optional(),status:z.enum(['todo','in_progress','completed']),priority:z.enum(['low','medium','high','critical']),due_date:z.string().date().nullable().optional()};
+export const createTask=z.object(fields).partial({description:true,status:true,priority:true,due_date:true}); export const replaceTask=z.object(fields); export const patchTask=replaceTask.partial().refine(v=>Object.keys(v).length>0,'At least one field is required');
+export const validate=(schema:z.ZodTypeAny):RequestHandler=>(req,_res,next)=>{const result=schema.safeParse(req.body);if(!result.success)return next(Object.assign(new Error('Validation failed'),{status:400,code:'VALIDATION_ERROR',details:result.error.flatten()}));req.body=result.data;next()};

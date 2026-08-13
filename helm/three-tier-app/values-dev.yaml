@@ -1,0 +1,4 @@
+environment: development
+frontend: {replicaCount: 1, autoscaling: {enabled: false}}
+backend: {replicaCount: 1, autoscaling: {enabled: false}, env: {DB_SSL: "false", CORS_ORIGIN: "http://localhost:8080"}}
+podDisruptionBudget: {enabled: false}

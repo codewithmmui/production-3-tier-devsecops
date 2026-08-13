@@ -1,0 +1,6 @@
+name: Feature
+description: Propose a user-facing capability
+body:
+  - {type: textarea, id: problem, attributes: {label: Problem}, validations: {required: true}}
+  - {type: textarea, id: outcome, attributes: {label: Desired outcome}, validations: {required: true}}
+  - {type: textarea, id: risks, attributes: {label: Risks and alternatives}}

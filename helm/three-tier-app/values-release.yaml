@@ -1,0 +1,9 @@
+# Updated by the release workflow. Replace placeholder before the first real deployment.
+frontend:
+  image:
+    repository: ghcr.io/example/task-frontend
+    tag: sha-placeholder
+backend:
+  image:
+    repository: ghcr.io/example/task-backend
+    tag: sha-placeholder

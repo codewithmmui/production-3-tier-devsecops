@@ -1,0 +1,6 @@
+name: Bug
+description: Report reproducible application behavior
+body:
+  - {type: textarea, id: observed, attributes: {label: Observed behavior}, validations: {required: true}}
+  - {type: textarea, id: reproduce, attributes: {label: Reproduction steps}, validations: {required: true}}
+  - {type: textarea, id: evidence, attributes: {label: Sanitized evidence}}

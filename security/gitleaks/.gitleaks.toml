@@ -1,0 +1,6 @@
+title = "TaskOps gitleaks configuration"
+[extend]
+useDefault = true
+[[allowlists]]
+description = "Safe example configuration"
+paths = ['''\.env\.example$''']

@@ -1,0 +1,6 @@
+name: Security improvement
+description: Track non-sensitive security work; report active vulnerabilities privately
+body:
+  - {type: markdown, attributes: {value: "Do not disclose exploitable vulnerabilities here. Use GitHub private vulnerability reporting."}}
+  - {type: textarea, id: control, attributes: {label: Control or improvement}, validations: {required: true}}
+  - {type: textarea, id: risk, attributes: {label: Risk reduced}, validations: {required: true}}

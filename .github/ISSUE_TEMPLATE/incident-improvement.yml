@@ -1,0 +1,6 @@
+name: Incident improvement
+description: Track a blameless follow-up
+body:
+  - {type: textarea, id: learning, attributes: {label: Learning}, validations: {required: true}}
+  - {type: textarea, id: action, attributes: {label: Measurable action}, validations: {required: true}}
+  - {type: input, id: owner, attributes: {label: Owner}, validations: {required: true}}

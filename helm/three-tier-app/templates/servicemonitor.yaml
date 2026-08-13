@@ -1,0 +1,6 @@
+{{- if .Values.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: {{ include "app.name" . }}-backend, labels: {release: prometheus}}
+spec: {selector: {matchLabels: {app.kubernetes.io/name: {{ include "app.name" . }}, app.kubernetes.io/component: backend}}, endpoints: [{port: http, path: /metrics, interval: {{ .Values.serviceMonitor.interval }}}]}
+{{- end }}

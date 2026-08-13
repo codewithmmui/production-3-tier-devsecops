@@ -1,0 +1,6 @@
+name: Infrastructure change
+description: Propose cloud or platform changes
+body:
+  - {type: textarea, id: change, attributes: {label: Change and reason}, validations: {required: true}}
+  - {type: textarea, id: blast, attributes: {label: Blast radius and cost}, validations: {required: true}}
+  - {type: textarea, id: rollback, attributes: {label: Rollback and verification}, validations: {required: true}}

@@ -1,0 +1,1 @@
+INSERT INTO tasks(title,description,status,priority,due_date) VALUES ('Review deployment dashboard','Validate SLO panels and alerts','in_progress','high',CURRENT_DATE+7),('Rotate demo credentials','Practice the rotation runbook','todo','medium',CURRENT_DATE+14);

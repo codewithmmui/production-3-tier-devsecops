@@ -1,0 +1,5 @@
+environment: staging
+frontend: {replicaCount: 2}
+backend: {replicaCount: 2}
+externalSecret: {enabled: true, remoteKey: production-3-tier-devsecops/staging/database}
+serviceMonitor: {enabled: true}

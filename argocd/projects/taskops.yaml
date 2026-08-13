@@ -1,0 +1,10 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: {name: taskops, namespace: argocd}
+spec:
+  description: TaskOps application delivery boundary
+  sourceRepos: ['https://github.com/codewithmmui/production-3-tier-devsecops.git']
+  destinations: [{namespace: taskops, server: "https://kubernetes.default.svc"}]
+  clusterResourceWhitelist: [{group: '', kind: Namespace}]
+  namespaceResourceWhitelist: [{group: '*', kind: '*'}]
+  orphanedResources: {warn: true}

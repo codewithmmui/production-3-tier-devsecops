@@ -1,0 +1,22 @@
+name: Security
+on: {workflow_call: {}, push: {branches: [main]}, schedule: [{cron: '17 3 * * 1'}], workflow_dispatch: {}}
+permissions: {contents: read, security-events: write}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: gitleaks/gitleaks-action@v2
+        env: {GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}", GITLEAKS_CONFIG: security/gitleaks/.gitleaks.toml}
+      - uses: github/codeql-action/init@v3
+        with: {languages: javascript-typescript}
+      - uses: github/codeql-action/analyze@v3
+      - uses: aquasecurity/trivy-action@0.29.0
+        with: {scan-type: fs, scan-ref: ., severity: 'HIGH,CRITICAL', ignore-unfixed: true, exit-code: '1'}
+      - uses: bridgecrewio/checkov-action@v12
+        with: {directory: terraform, framework: terraform, soft_fail: false}
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: frontend
+      - run: npm audit --omit=dev --audit-level=high
+        working-directory: backend

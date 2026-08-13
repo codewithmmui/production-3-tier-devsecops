@@ -1,0 +1,14 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata: {name: require-restricted-workloads}
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: require-non-root-and-no-privilege-escalation
+      match: {any: [{resources: {kinds: [Pod], namespaces: [taskops]}}]}
+      validate:
+        message: Workloads must run non-root and disable privilege escalation.
+        foreach:
+          - list: request.object.spec.containers
+            pattern: {securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}}

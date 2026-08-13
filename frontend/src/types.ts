@@ -1,0 +1,1 @@
+export type Status='todo'|'in_progress'|'completed';export type Priority='low'|'medium'|'high'|'critical';export interface Task{id:string;title:string;description:string|null;status:Status;priority:Priority;due_date:string|null;created_at:string;updated_at:string}export type TaskInput=Pick<Task,'title'|'description'|'status'|'priority'|'due_date'>;

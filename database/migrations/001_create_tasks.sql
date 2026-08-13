@@ -1,0 +1,3 @@
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE IF NOT EXISTS tasks (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),title VARCHAR(200) NOT NULL CHECK(length(trim(title))>0),description TEXT,status VARCHAR(20) NOT NULL DEFAULT 'todo' CHECK(status IN ('todo','in_progress','completed')),priority VARCHAR(20) NOT NULL DEFAULT 'medium' CHECK(priority IN ('low','medium','high','critical')),due_date DATE,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE INDEX IF NOT EXISTS idx_tasks_status_priority ON tasks(status,priority);CREATE INDEX IF NOT EXISTS idx_tasks_due_date ON tasks(due_date) WHERE due_date IS NOT NULL;CREATE INDEX IF NOT EXISTS idx_tasks_created_at ON tasks(created_at DESC);

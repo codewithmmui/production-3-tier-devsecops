@@ -1,0 +1,33 @@
+name: PR Checks
+on: {pull_request: {branches: [main]}}
+permissions: {contents: read, security-events: write}
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    strategy: {matrix: {component: [frontend, backend]}}
+    defaults: {run: {working-directory: "${{ matrix.component }}"}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: "${{ matrix.component }}/package-lock.json"}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+  security:
+    uses: ./.github/workflows/security.yml
+    permissions: {contents: read, security-events: write}
+  infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+        working-directory: terraform
+      - run: terraform init -backend=false
+        working-directory: terraform
+      - run: terraform validate
+        working-directory: terraform
+      - uses: azure/setup-helm@v4
+      - run: helm lint helm/three-tier-app -f helm/three-tier-app/values-dev.yaml
+      - run: helm template taskops helm/three-tier-app -f helm/three-tier-app/values-prod.yaml > /tmp/taskops.yaml

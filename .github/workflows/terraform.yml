@@ -5,6 +5,9 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     environment: ${{ github.event_name == 'push' && 'production' || 'development' }}
+    env:
+      # Plan against the real account needs the OIDC role; validate alone does not.
+      AWS_TERRAFORM_ROLE_ARN: ${{ secrets.AWS_TERRAFORM_ROLE_ARN }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
@@ -14,10 +17,12 @@ jobs:
         working-directory: terraform
       - run: terraform validate
         working-directory: terraform
-      - if: github.event_name != 'pull_request'
+      - if: github.event_name != 'pull_request' && env.AWS_TERRAFORM_ROLE_ARN == ''
+        run: echo "::warning::AWS_TERRAFORM_ROLE_ARN is not configured; validate ran, plan skipped."
+      - if: github.event_name != 'pull_request' && env.AWS_TERRAFORM_ROLE_ARN != ''
         uses: aws-actions/configure-aws-credentials@v4
         with: {role-to-assume: "${{ secrets.AWS_TERRAFORM_ROLE_ARN }}", aws-region: us-east-1}
-      - if: github.event_name != 'pull_request'
+      - if: github.event_name != 'pull_request' && env.AWS_TERRAFORM_ROLE_ARN != ''
         run: terraform init -reconfigure -backend-config=backend.hcl && terraform plan -input=false -var-file=environments/prod/terraform.tfvars -out=tfplan
         working-directory: terraform
       # Apply is intentionally manual and protected by the production GitHub Environment.

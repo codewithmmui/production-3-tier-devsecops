@@ -1,2 +1,8 @@
-variable "names" { type=set(string) }
-variable "tags" { type=map(string) default={} }
+variable "names" {
+  type = set(string)
+}
+
+variable "tags" {
+  type    = map(string)
+  default = {}
+}

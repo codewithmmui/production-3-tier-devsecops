@@ -7,7 +7,7 @@ COPY src ./src
 ARG VITE_API_URL=/api
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
-FROM nginxinc/nginx-unprivileged:1.27.4-alpine3.21
+FROM nginxinc/nginx-unprivileged:1.28.0-alpine3.21
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 USER 101
